@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>출생 차트 종합 분석 보고서</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #2c3e50;
+            --secondary: #34495e;
+            --accent: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light-bg: #f8f9fa;
+            --border: #dfe6e9;
+            --text: #2d3436;
+            --text-light: #636e72;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: #ffffff;
+            color: var(--text);
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+        
+        /* 헤더 */
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 30px 20px;
+            border-bottom: 3px solid var(--accent);
+        }
+        
+        .header-title {
+            font-size: 1.4em;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+        
+        .header-subtitle {
+            font-size: 0.9em;
+            opacity: 0.85;
+            font-weight: 400;
+        }
+        
+        /* 네비게이션 */
+        .nav-tabs {
+            background: white;
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 16px 12px;
+            text-align: center;
+            background: white;
+            border: none;
+            font-size: 0.9em;
+            font-weight: 500;
+            color: var(--text-light);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .nav-tab.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+            font-weight: 600;
+        }
+        
+        .nav-tab:hover {
+            background: var(--light-bg);
+        }
+        
+        /* 컨텐츠 */
+        .tab-panel {
+            display: none;
+        }
+        
+        .tab-panel.active {
+            display: block;
+        }
+        
+        .content {
+            padding: 20px;
+        }
+        
+        /* 프로필 섹션 */
+        .profile-section {
+            background: var(--light-bg);
+            padding: 24px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .profile-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+        
+        .profile-data {
+            display: grid;
+            gap: 8px;
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+        
+        .profile-data-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+        
+        .profile-data-label {
+            font-weight: 500;
+            color: var(--text);
+        }
+        
+        /* 섹션 */
+        .section {
+            margin-bottom: 24px;
+        }
+        
+        .section-title {
+            font-size: 1.15em;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+        }
+        
+        .subsection-title {
+            font-size: 1em;
+            font-weight: 600;
+            color: var(--secondary);
+            margin: 20px 0 12px 0;
+        }
+        
+        /* 카드 */
+        .card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 18px;
+            margin-bottom: 16px;
+        }
+        
+        .card-title {
+            font-size: 0.95em;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .card-content {
+            font-size: 0.9em;
+            line-height: 1.7;
+            color: var(--text);
+        }
+        
+        /* 리스트 */
+        ul, ol {
+            margin: 12px 0 12px 24px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+            color: var(--text);
+        }
+        
+        li strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        /* 테이블 */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.88em;
+            background: white;
+        }
+        
+        .data-table th {
+            background: var(--secondary);
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        .data-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .data-table tr:hover {
+            background: var(--light-bg);
+        }
+        
+        /* 알림 박스 */
+        .notice {
+            padding: 16px;
+            margin: 16px 0;
+            border-left: 4px solid;
+            border-radius: 2px;
+        }
+        
+        .notice-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+        
+        .notice-content {
+            font-size: 0.9em;
+            line-height: 1.7;
+        }
+        
+        .notice-info {
+            background: #e8f4f8;
+            border-color: var(--accent);
+            color: #0c5460;
+        }
+        
+        .notice-success {
+            background: #d4edda;
+            border-color: var(--success);
+            color: #155724;
+        }
+        
+        .notice-warning {
+            background: #fff3cd;
+            border-color: var(--warning);
+            color: #856404;
+        }
+        
+        .notice-danger {
+            background: #f8d7da;
+            border-color: var(--danger);
+            color: #721c24;
+        }
+        
+        /* 통계 */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+        
+        .stat-card {
+            background: var(--light-bg);
+            padding: 16px;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+        
+        /* 타임라인 */
+        .timeline {
+            margin: 20px 0;
+        }
+        
+        .timeline-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: var(--light-bg);
+            border-left: 3px solid var(--accent);
+        }
+        
+        .timeline-year {
+            display: inline-block;
+            background: var(--secondary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 2px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .timeline-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 6px;
+            font-size: 0.95em;
+        }
+        
+        .timeline-content {
+            font-size: 0.9em;
+            line-height: 1.7;
+            color: var(--text);
+        }
+        
+        /* 아코디언 */
+        .accordion-item {
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .accordion-header {
+            background: var(--light-bg);
+            padding: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+        
+        .accordion-header:hover {
+            background: #ecf0f1;
+        }
+        
+        .accordion-icon {
+            transition: transform 0.3s;
+            font-size: 0.8em;
+        }
+        
+        .accordion-icon.active {
+            transform: rotate(180deg);
+        }
+        
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .accordion-body.active {
+            max-height: 5000px;
+        }
+        
+        .accordion-content {
+            padding: 20px;
+            background: white;
+        }
+        
+        /* 진행바 */
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+        
+        /* 비교 그리드 */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 16px 0;
+        }
+        
+        .comparison-item {
+            padding: 16px;
+            background: var(--light-bg);
+            border-radius: 4px;
+        }
+        
+        .comparison-label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        
+        .comparison-value {
+            font-size: 0.88em;
+            line-height: 1.6;
+            color: var(--text);
+        }
+        
+        /* 스크롤 탑 버튼 */
+        .scroll-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 48px;
+            height: 48px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1000;
+        }
+        
+        .scroll-top.show {
+            display: block;
+        }
+        
+        /* 반응형 */
+        @media (max-width: 600px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 360px) {
+            body {
+                font-size: 14px;
+            }
+            
+            .header-title {
+                font-size: 1.2em;
+            }
+            
+            .nav-tab {
+                font-size: 0.85em;
+                padding: 14px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 헤더 -->
+        <div class="header">
+            <div class="header-title">출생 차트 종합 분석 보고서</div>
+            <div class="header-subtitle">박성주, 이은비 | 1999년생</div>
+        </div>
+        
+        <!-- 네비게이션 -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab(0)">이은비</button>
+            <button class="nav-tab" onclick="switchTab(1)">박성주</button>
+            <button class="nav-tab" onclick="switchTab(2)">관계 분석</button>
+        </div>
+        
+        <!-- 이은비 탭 -->
+        <div class="tab-panel active">
+            <div class="content">
+                
+                <!-- 프로필 -->
+                <div class="profile-section">
+                    <div class="profile-name">이은비</div>
+                    <div class="profile-data">
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">생년월일</span>
+                            <span>1999년 8월 18일</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">상승궁</span>
+                            <span>양자리 28°46'</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">태양</span>
+                            <span>사자자리 25°09' (5하우스)</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">달</span>
+                            <span>전갈자리 19°18' (8하우스)</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">MC</span>
+                            <span>염소자리 16°44'</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 핵심 배치 -->
+                <div class="section">
+                    <div class="section-title">1. 차트의 핵심 배치</div>
+                    
+                    <div class="card">
+                        <div class="card-title">가장 강력한 배치</div>
+                        <div class="card-content">
+                            <ul>
+                                <li><strong>5하우스 4개 행성 (태양, 수성, 금성, 노드)</strong><br>
+                                사랑, 창조, 자기표현이 인생의 핵심 테마. 주목받고 빛나는 것이 필수적.</li>
+                                <li><strong>달-화성 컨정션 (1°30')</strong><br>
+                                감정과 행동이 즉각 연결. 폭발적 감정 에너지. 느끼는 것을 바로 행동으로 옮김.</li>
+                                <li><strong>8하우스 3개 행성 (달, 화성, 카이론)</strong><br>
+                                깊이, 위기, 변화, 금기를 다루는 능력. 심리적 깊이와 치유 잠재력.</li>
+                                <li><strong>카이론-금성 스퀘어 (0°18')</strong><br>
+                                사랑과 자존감의 깊은 상처. "나는 사랑받을 자격이 있는가?"라는 핵심 의문.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">금성 역행의 의미</div>
+                        <div class="card-content">
+                            <p><strong>출생 차트 금성 역행 + 카이론 스퀘어</strong></p>
+                            <ul>
+                                <li><strong>자기 가치 의문:</strong> "나는 사랑받을 만한가?"에 대한 근본적 의심</li>
+                                <li><strong>역설적 패턴:</strong> 사랑받으면 도망가고, 거절당하면 집착</li>
+                                <li><strong>테스트 경향:</strong> 상대방이 진짜 사랑하는지 계속 확인하려 함</li>
+                                <li><strong>자기 파괴:</strong> 나쁜 사람에게 끌리고 좋은 사람을 밀어냄</li>
+                                <li><strong>치유 필요:</strong> 평생의 작업, 심리 상담 권장</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">도전 과제</div>
+                        <div class="card-content">
+                            <ul>
+                                <li><strong>태양-달 스퀘어</strong> - 자아와 감정의 내면적 갈등</li>
+                                <li><strong>감정 조절</strong> - 달-화성 컨정션으로 즉각적 폭발</li>
+                                <li><strong>집착과 통제</strong> - 전갈자리 달+화성의 소유욕</li>
+                                <li><strong>극단적 사고</strong> - 8하우스 강조로 올인 또는 포기</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 성격 분석 -->
+                <div class="section">
+                    <div class="section-title">2. 성격 분석</div>
+                    
+                    <div class="subsection-title">외적 표현 (상승궁 양자리)</div>
+                    <div class="card-content">
+                        <ul>
+                            <li>강한 존재감과 즉각적인 카리스마</li>
+                            <li>직접적이고 솔직한 태도</li>
+                            <li>경쟁심과 승부욕</li>
+                            <li>빠른 행동력과 리더십</li>
+                            <li>두려움 없는 개척자 정신</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="subsection-title">핵심 자아 (태양 사자자리 5하우스)</div>
+                    <div class="card-content">
+                        <ul>
+                            <li>주목받고 인정받는 것이 필수</li>
+                            <li>창조적 자기표현 욕구</li>
+                            <li>드라마틱하고 화려한 성향</li>
+                            <li>관대하고 따뜻한 마음</li>
+                            <li>사랑과 로맨스가 인생의 중심</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="subsection-title">감정 세계 (달 전갈자리 8하우스)</div>
+                    <div class="card-content">
+                        <ul>
+                            <li>극도로 깊고 강렬한 감정</li>
+                            <li>배신과 상처에 대한 두려움</li>
+                            <li>통제와 권력 욕구</li>
+                            <li>심리적 통찰력</li>
+                            <li>올인 또는 올아웃</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="notice notice-warning">
+                        <div class="notice-title">달-화성 컨정션의 영향</div>
+                        <div class="notice-content">
+                            감정이 0.1초 만에 행동으로 전환됩니다. 화나면 즉시 폭발, 좋아하면 즉시 고백, 싫으면 즉시 단절. 이는 강력한 행동력이자 관계를 망가뜨리는 요인이 될 수 있습니다. 5초만 참고 생각하는 훈련이 필요합니다.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 직업 분석 -->
+                <div class="section">
+                    <div class="section-title">3. 직업적 재능과 적합 분야</div>
+                    
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">5H</div>
+                            <div class="stat-label">4개 행성</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">8H</div>
+                            <div class="stat-label">3개 행성</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">2H</div>
+                            <div class="stat-label">목성+토성</div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>1순위: 공연 및 미디어 (적합도 98%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>5하우스 4개 행성: 무대가 산소, 주목받아야 에너지 충전</li>
+                                    <li>사자자리 태양: 스포트라이트 속에서 빛남</li>
+                                    <li>양자리 상승: 1등, 최고가 되고 싶은 욕구</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>배우, 탤런트</strong><br>
+                                    - 다른 사람이 되는 것이 해방감<br>
+                                    - 감정 표현 능력 뛰어남<br>
+                                    - 멜로, 스릴러 장르 적합<br>
+                                    - 예상 수입: 작품당 차등, 성공 시 억대</li>
+                                    
+                                    <li><strong>가수, 뮤지션</strong><br>
+                                    - 무대에서 완전히 살아남<br>
+                                    - 팬들 사랑이 에너지원<br>
+                                    - 솔로 아티스트 추천<br>
+                                    - 예상 수입: 콘서트, 음원 등 복합</li>
+                                    
+                                    <li><strong>유튜버, 인플루언서</strong><br>
+                                    - 카메라 앞 자연스러움<br>
+                                    - 구독자 10만 이상 충분히 가능<br>
+                                    - 뷰티, 먹방, 브이로그 가능<br>
+                                    - 예상 수입: 월 500만~5,000만원</li>
+                                    
+                                    <li><strong>MC, 방송인</strong><br>
+                                    - 순발력과 예능감<br>
+                                    - 사람들 웃기는 재능<br>
+                                    - 예상 수입: 방송당 수백만원</li>
+                                    
+                                    <li><strong>예술가</strong><br>
+                                    - 어두운 감정을 작품으로<br>
+                                    - 개인 전시회<br>
+                                    - 예상 수입: 작품당 차등</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>2순위: 금융 투자 (적합도 95%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>2하우스 목성: 돈 감각 타고남</li>
+                                    <li>8하우스 강조: 다른 사람 돈 다루는 재능</li>
+                                    <li>전갈자리 달: 숫자와 패턴 읽기</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>주식 트레이더, 데이트레이더</strong><br>
+                                    - 차트 분석과 순간 판단<br>
+                                    - 위험 감수 가능<br>
+                                    - 예상 수입: 월 1,000만원 이상</li>
+                                    
+                                    <li><strong>부동산 중개/투자</strong><br>
+                                    - 시세 감각 우수<br>
+                                    - 설득력<br>
+                                    - 예상 수입: 중개 수수료, 연 5,000만~2억</li>
+                                    
+                                    <li><strong>금융 상품 판매</strong><br>
+                                    - 보험, 펀드 등<br>
+                                    - 수수료형 인센티브<br>
+                                    - 예상 수입: 월 500~3,000만원</li>
+                                    
+                                    <li><strong>세무사, 회계사</strong><br>
+                                    - 전문직 안정성<br>
+                                    - 개업 시 큰 수입<br>
+                                    - 예상 수입: 연 6,000만~2억</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>3순위: 심리 및 상담 (적합도 92%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>8하우스 달+화성+카이론: 금기와 심리 이해</li>
+                                    <li>전갈자리: 깊은 심리 파악</li>
+                                    <li>자신의 상처가 타인 이해로</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>심리 상담사</strong> - 회당 10~30만원</li>
+                                    <li><strong>범죄 심리 전문가</strong> - 프로파일러</li>
+                                    <li><strong>장례 지도사</strong> - 월 400~600만원</li>
+                                    <li><strong>성교육 강사</strong> - 금기 주제 가능</li>
+                                    <li><strong>탐정</strong> - 조사 전문</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>4순위: 경영 및 관리 (적합도 88%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>염소자리 MC: 정상을 향한 야망</li>
+                                    <li>MC-토성 트라인: 리더십</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>CEO, 임원</strong> - 연봉 1억 이상</li>
+                                    <li><strong>정치인</strong> - 권력과 영향력</li>
+                                    <li><strong>변호사</strong> - 법정 변론</li>
+                                    <li><strong>의사</strong> - 특히 외과, 성형외과</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>5순위: 뷰티 및 패션 (적합도 85%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>사자자리 금성: 아름다움 집착</li>
+                                    <li>5하우스: 스타일과 표현</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>메이크업 아티스트</strong> - 일당 30~200만원</li>
+                                    <li><strong>스타일리스트</strong> - 셀럽 코디</li>
+                                    <li><strong>패션 디자이너</strong> - 자기 브랜드</li>
+                                    <li><strong>뷰티 유튜버</strong> - 협찬 많음</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="notice notice-danger">
+                        <div class="notice-title">절대 부적합한 직업</div>
+                        <div class="notice-content">
+                            <ul>
+                                <li>공무원, 일반 회사원 - 3개월 못 버팀</li>
+                                <li>단순 반복 업무 - 영혼이 죽음</li>
+                                <li>혼자 하는 일 - 우울증 유발</li>
+                                <li>창의성 없는 일 - 에너지 고갈</li>
+                                <li>야간 근무 - 건강 악화</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 연애 관계 -->
+                <div class="section">
+                    <div class="section-title">4. 연애 및 관계 패턴</div>
+                    
+                    <div class="card">
+                        <div class="card-title">금성 역행 + 카이론 스퀘어의 영향</div>
+                        <div class="card-content">
+                            <p><strong>핵심 상처: "나는 사랑받을 자격이 없다"</strong></p>
+                            
+                            <p><strong>주요 패턴:</strong></p>
+                            <ul>
+                                <li><strong>만성적 불안:</strong> 상대방이 사랑한다고 해도 믿기 어려움</li>
+                                <li><strong>테스트 행동:</strong> "진짜 날 사랑해?"를 계속 확인하려 함</li>
+                                <li><strong>자기 파괴:</strong> 나쁜 사람한테 끌리고 좋은 사람을 밀어냄</li>
+                                <li><strong>역설적 반응:</strong> 좋아하는 사람한테 차갑게, 별로인 사람한테 매달림</li>
+                                <li><strong>도망 충동:</strong> 사랑받으면 불편해서 도망가고 싶어짐</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">연애 스타일</div>
+                        <div class="card-content">
+                            <ul>
+                                <li><strong>강렬함:</strong> 사랑에 빠지면 완전히 빠짐</li>
+                                <li><strong>드라마틱:</strong> 연애가 드라마처럼 극적</li>
+                                <li><strong>집착:</strong> 질투 많고 소유욕 강함</li>
+                                <li><strong>올인:</strong> 연애가 인생의 전부</li>
+                                <li><strong>밀당:</strong> 밀고 당기기의 달인</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">관계에서의 문제</div>
+                        <div class="card-content">
+                            <ul>
+                                <li><strong>통제 욕구:</strong> 상대방의 모든 것을 알고 싶어함</li>
+                                <li><strong>감정 폭발:</strong> 화나면 파괴적으로 싸움</li>
+                                <li><strong>집착과 스토킹:</strong> 헤어져도 SNS 계속 체크</li>
+                                <li><strong>극단적 선택:</strong> 올 오어 낫싱, 중간이 없음</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="notice notice-danger">
+                        <div class="notice-title">관계 개선을 위한 필수 작업</div>
+                        <div class="notice-content">
+                            <p><strong>심리 상담이 필수적입니다.</strong></p>
+                            <ul>
+                                <li>애착 유형 상담 - 불안형 애착 치료</li>
+                                <li>어린 시절 상처 치유</li>
+                                <li>자존감 회복 작업</li>
+                                <li>"나는 사랑받을 자격이 있다" 믿기</li>
+                                <li>좋은 대우를 당연하게 받아들이기</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 금전운 -->
+                <div class="section">
+                    <div class="section-title">5. 연도별 금전운 분석</div>
+                    
+                    <div class="card">
+                        <div class="card-title">타고난 금전 특성</div>
+                        <div class="card-content">
+                            <ul>
+                                <li><strong>목성 2하우스:</strong> 돈 잘 벌 수 있는 팔자</li>
+                                <li><strong>토성 2하우스:</strong> 모으는 것은 어려움</li>
+                                <li><strong>결론:</strong> 크게 벌다가 크게 쓰는 스타일</li>
+                                <li><strong>패턴:</strong> 갑자기 목돈 생기면 갑자기 큰 지출도</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>연도</th>
+                                <th>평가</th>
+                                <th>주요 특징</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2025</td>
+                                <td>★★★☆☆</td>
+                                <td>상반기 좋음, 하반기 지출</td>
+                            </tr>
+                            <tr>
+                                <td>2026</td>
+                                <td>★★☆☆☆</td>
+                                <td>집 관련 큰 지출</td>
+                            </tr>
+                            <tr>
+                                <td>2027</td>
+                                <td>★★★☆☆</td>
+                                <td>새 수입원, 데이트비 증가</td>
+                            </tr>
+                            <tr>
+                                <td>2028</td>
+                                <td>★★☆☆☆</td>
+                                <td>건강 지출, 수입 감소</td>
+                            </tr>
+                            <tr>
+                                <td>2029</td>
+                                <td>★★☆☆☆</td>
+                                <td>최저점, 긴축 필요</td>
+                            </tr>
+                            <tr>
+                                <td>2030</td>
+                                <td>★★★☆☆</td>
+                                <td>회복 시작</td>
+                            </tr>
+                            <tr>
+                                <td>2031</td>
+                                <td>★★★★☆</td>
+                                <td>수익 증가</td>
+                            </tr>
+                            <tr style="background: #e8f5e9;">
+                                <td>2032-2033</td>
+                                <td>★★★★★</td>
+                                <td><strong>인생 최고 수입</strong></td>
+                            </tr>
+                            <tr>
+                                <td>2034-2037</td>
+                                <td>★★★★☆</td>
+                                <td>고수입 유지</td>
+                            </tr>
+                            <tr>
+                                <td>2038-2040</td>
+                                <td>★★★☆☆</td>
+                                <td>안정 수준</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="notice notice-warning">
+                        <div class="notice-title">금전 관리 주의사항</div>
+                        <div class="notice-content">
+                            <ul>
+                                <li>충동 쇼핑: 사자자리 금성으로 명품 선호</li>
+                                <li>감정적 소비: 스트레스 받으면 과소비</li>
+                                <li>감정적 투자: 직감 믿고 올인 위험</li>
+                                <li>연애 지출: 사랑하면 돈 많이 씀</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 시기별 주의사항 -->
+                <div class="section">
+                    <div class="section-title">6. 시기별 주의사항 및 변곡점</div>
+                    
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-year">현재~2025</div>
+                            <div class="timeline-title">돈 조심</div>
+                            <div class="timeline-content">
+                                투자 제안 들어와도 3개월 고민. 2025년 상반기 큰 지출 예상. 명품 충동구매 자제.
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2025 중반</div>
+                            <div class="timeline-title">대화 문제</div>
+                            <div class="timeline-content">
+                                중요한 계약 신중히. 연인과 오해 발생 가능. 문자 보내기 전 3번 읽기. 핸드폰 백업.
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2026</div>
+                            <div class="timeline-title">가족 문제</div>
+                            <div class="timeline-content">
+                                부모님 건강 체크. 집 문제(이사, 수리). 가족과 갈등. 집 매매 신중히.
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item" style="background: #ffebee;">
+                            <div class="timeline-year">2027-2028</div>
+                            <div class="timeline-title">연애 최대 위기</div>
+                            <div class="timeline-content">
+                                <p><strong>토성 5하우스 진입 - 극도로 주의</strong></p>
+                                <ul>
+                                    <li><strong>이별 고민:</strong> "이 사람과 평생?"</li>
+                                    <li><strong>이별 가능성:</strong> 매우 높음</li>
+                                    <li><strong>아이 문제:</strong> 임신이나 계획 고민</li>
+                                    <li><strong>우울증:</strong> 감정적으로 가장 힘든 시기</li>
+                                </ul>
+                                <p><strong>절대 하지 말아야 할 것:</strong></p>
+                                <ul>
+                                    <li>이별 후 스토킹</li>
+                                    <li>자해 또는 극단적 생각 (즉시 병원)</li>
+                                    <li>술 마시고 연락</li>
+                                    <li>SNS에 감정 폭로</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item" style="background: #ffebee;">
+                            <div class="timeline-year">2028-2029</div>
+                            <div class="timeline-title">건강 적신호</div>
+                            <div class="timeline-content">
+                                <p><strong>토성 6하우스 - 몸이 말을 안 들음</strong></p>
+                                <ul>
+                                    <li>만성 질환 발생 가능</li>
+                                    <li>소화기, 여성 질환 주의</li>
+                                    <li>과로 절대 금지</li>
+                                    <li>정기 검진 필수 (연 1-2회)</li>
+                                    <li>충분한 수면</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2030</div>
+                            <div class="timeline-title">관계 위기</div>
+                            <div class="timeline-content">
+                                토성 7하우스. 결혼 위기 또는 파트너십 갈등. 소송 가능성.
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2033-2035</div>
+                            <div class="timeline-title">돈 크게 움직임</div>
+                            <div class="timeline-content">
+                                토성 2하우스 리턴. 큰 돈 들어오거나 나감. 집 사거나 팔기. 투자 신중히.
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2042-2044</div>
+                            <div class="timeline-title">중년의 위기</div>
+                            <div class="timeline-content">
+                                천왕성 오포지션. "내 인생 이게 다인가?" 모든 것을 버리고 싶은 충동. 6개월 후 결정하기.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 2026년 월별 -->
+                <div class="section">
+                    <div class="section-title">7. 2026년 월별 상세 예측</div>
+                    
+                    <div class="notice notice-info">
+                        <div class="notice-title">2026년 전체 개요</div>
+                        <div class="notice-content">
+                            <p><strong>전체 평가:</strong> 3.5/5점 - 상하반기 차이 큼</p>
+                            <p><strong>최고 시기:</strong> 7월 > 8월 > 6월</p>
+                            <p><strong>주의 시기:</strong> 2-3월, 10월</p>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>1-3월: 가족 문제 시작</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>1월:</strong> 에너지 70%, 계획 수립, 지출 많음</p>
+                                <p><strong>2월:</strong> 에너지 55%, 가족 갈등, 가족 관련 지출</p>
+                                <p><strong>3월:</strong> 에너지 60%, 큰 지출(전세금), 대출 자제</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>4-6월: 회복기</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>4월:</strong> 에너지 70%, 부업 수입, 계약 신중히</p>
+                                <p><strong>5월:</strong> 에너지 75%, 저축 가능, 관계 개선</p>
+                                <p><strong>6월:</strong> 에너지 85%, 창작 수익, 열정적</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>7-9월: 최고점</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>7월:</strong> 에너지 90%, 연중 최고, 보너스, 승진 가능, 프러포즈</p>
+                                <p><strong>8월:</strong> 에너지 85%, 투자 수익, 휴가</p>
+                                <p><strong>9월:</strong> 에너지 70%, 여름 지출 조정, 재충전</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>10-12월: 감정 기복</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>10월:</strong> 에너지 60%, 우울 가능, 상담 추천</p>
+                                <p><strong>11월:</strong> 에너지 70%, 회복, 보너스 기대</p>
+                                <p><strong>12월:</strong> 에너지 75%, 보너스, 가족 소개 가능</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- 박성주 탭 -->
+        <div class="tab-panel">
+            <div class="content">
+                
+                <!-- 프로필 -->
+                <div class="profile-section">
+                    <div class="profile-name">박성주</div>
+                    <div class="profile-data">
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">생년월일</span>
+                            <span>1999년 3월 25일</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">상승궁</span>
+                            <span>쌍둥이자리 12°12'</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">태양</span>
+                            <span>양자리 3°56' (11하우스)</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">달</span>
+                            <span>게자리 11°46' (2하우스)</span>
+                        </div>
+                        <div class="profile-data-item">
+                            <span class="profile-data-label">MC</span>
+                            <span>물병자리 21°35'</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 핵심 배치 -->
+                <div class="section">
+                    <div class="section-title">1. 차트의 핵심 배치</div>
+                    
+                    <div class="card">
+                        <div class="card-title">가장 강력한 측면</div>
+                        <div class="card-content">
+                            <ul>
+                                <li><strong>달-화성 트라인 (0°09')</strong><br>
+                                감정과 행동의 완벽한 조화. 느끼는 것을 즉시 실행에 옮길 수 있는 능력. 의지력과 추진력이 매우 강함.</li>
+                                <li><strong>태양-해왕성 섹스타일 (0°04')</strong><br>
+                                영적 직관과 창조적 비전. 보이지 않는 것을 감지하는 능력. 예술적 감수성.</li>
+                                <li><strong>목성-명왕성 트라인 (1°07')</strong><br>
+                                깊은 변화를 통한 확장과 성장. 위기를 기회로 전환하는 능력. 강력한 성장 엔진.</li>
+                                <li><strong>상승궁-명왕성 오포지션 (1°44')</strong><br>
+                                인생 전반에 걸친 변화와 재탄생의 테마. 관계를 통한 깊은 변화.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">도전 과제</div>
+                        <div class="card-content">
+                            <ul>
+                                <li><strong>태양-달 스퀘어 (7°50')</strong><br>
+                                개인의 욕구(태양)와 정서적 안정(달) 사이의 갈등. 자신의 꿈을 추구하면서도 감정적 안정감을 유지하는 방법을 배워야 함.</li>
+                                <li><strong>12하우스 금성-토성</strong><br>
+                                사랑의 표현이 억제되거나 숨겨짐. 내면의 가치와 관계에서 고립감을 느낄 수 있음. 영적 성장을 통한 극복 필요.</li>
+                                <li><strong>역행 행성 (수성, 화성, 명왕성, 카이론)</strong><br>
+                                내면적 성찰과 과거의 재처리가 필요. 외부로 표출되기보다 내부에서 작동하는 에너지.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 성격 분석 -->
+                <div class="section">
+                    <div class="section-title">2. 성격 분석</div>
+                    
+                    <div class="subsection-title">외적 표현 (상승궁 쌍둥이자리)</div>
+                    <div class="card-content">
+                        <ul>
+                            <li>호기심이 많고 다재다능한 첫인상</li>
+                            <li>뛰어난 소통 능력과 적응력</li>
+                            <li>빠른 사고와 언어 구사력</li>
+                            <li>다양한 관심사와 학습 욕구</li>
+                            <li>유연하고 변화에 개방적인 태도</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="subsection-title">핵심 자아 (태양 양자리 11하우스)</div>
+                    <div class="card-content">
+                        <ul>
+                            <li>개척자적 정신과 리더십</li>
+                            <li>사회적 비전과 집단에 대한 관심</li>
+                            <li>혁신적 아이디어와 미래 지향적 사고</li>
+                            <li>독립성과 자율성 중시</li>
+                            <li>친구 관계와 네트워킹의 중요성</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="subsection-title">감정 세계 (달 게자리 2하우스)</div>
+                    <div class="card-content">
+                        <ul>
+                            <li>깊은 감수성과 공감 능력</li>
+                            <li>정서적 안정과 물질적 안정의 연결</li>
+                            <li>양육적이고 보호적인 성향</li>
+                            <li>과거와 전통에 대한 애착</li>
+                            <li>감정을 자원으로 전환하는 능력</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="notice notice-info">
+                        <div class="notice-title">태양-달 스퀘어의 영향</div>
+                        <div class="notice-content">
+                            개인의 목표 추구(양자리 태양)와 감정적 안정 욕구(게자리 달) 사이에서 내면적 갈등을 경험할 수 있습니다. 새로운 도전을 시작하고 싶은 욕구와 안전한 환경에 머물고 싶은 욕구가 충돌합니다. 이 긴장을 통합하는 것이 성장의 핵심입니다.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 직업 분석 -->
+                <div class="section">
+                    <div class="section-title">3. 직업적 재능과 적합 분야</div>
+                    
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">10H</div>
+                            <div class="stat-label">수성 배치</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">11H</div>
+                            <div class="stat-label">태양+목성</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">2H</div>
+                            <div class="stat-label">달 배치</div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>1순위: 창의적 커뮤니케이션 (적합도 95%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>10하우스 물고기자리 수성(역행): 깊이 있는 창의적 사고와 직관적 소통 능력</li>
+                                    <li>쌍둥이자리 상승: 타고난 소통가, 정보 처리와 전달에 특화</li>
+                                    <li>2하우스 게자리 달: 감성 마케팅, 사람들의 필요 이해</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>브랜드 전략가</strong> - 브랜드 아이덴티티 개발, 메시지 전략 수립</li>
+                                    <li><strong>크리에이티브 디렉터</strong> - 광고 및 마케팅 캠페인 총괄</li>
+                                    <li><strong>콘텐츠 프로듀서</strong> - 미디어 콘텐츠 기획 및 제작</li>
+                                    <li><strong>카피라이터</strong> - 특히 감성적 메시지에 강점</li>
+                                    <li><strong>스토리텔링 컨설턴트</strong> - 기업 및 개인 스토리 개발</li>
+                                </ul>
+                                
+                                <p><strong>예상 수입:</strong> 경력 5년 기준 연봉 5,000만원 ~ 1억원</p>
+                                <p><strong>성장 가능성:</strong> 프리랜서 또는 독립 스튜디오 운영 시 수입 상한선 없음</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>2순위: 혁신 및 기술 리더십 (적합도 92%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>11하우스 양자리 태양+목성: 집단 리더십, 사회적 비전</li>
+                                    <li>물병자리 MC: 독창적이고 진보적인 커리어 방향</li>
+                                    <li>목성-명왕성 트라인: 변화를 주도하는 능력</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>스타트업 창업자/CEO</strong> - 혁신적 비즈니스 모델 개발</li>
+                                    <li><strong>프로젝트 매니저</strong> - 복잡한 프로젝트 총괄 관리</li>
+                                    <li><strong>커뮤니티 매니저</strong> - 온라인/오프라인 커뮤니티 구축</li>
+                                    <li><strong>테크 기업 리더</strong> - 기술 기반 조직 경영</li>
+                                    <li><strong>소셜 이노베이션</strong> - 사회 문제 해결 프로젝트</li>
+                                </ul>
+                                
+                                <p><strong>예상 수입:</strong> 창업 성공 시 무제한, 매니저급 연봉 6,000만원~1.5억원</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>3순위: 금융 및 자산 관리 (적합도 88%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>2하우스 게자리 달: 돈과 감정의 연결, 재정 직관</li>
+                                    <li>12하우스 황소자리 금성: 숨겨진 가치 발견 능력</li>
+                                    <li>목성-명왕성 트라인: 자산 증식 잠재력</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>재무 설계사 (감성형)</strong> - 고객의 감정적 니즈 이해</li>
+                                    <li><strong>투자 심리 분석가</strong> - 시장 심리와 투자자 행동 분석</li>
+                                    <li><strong>부동산 컨설팅</strong> - 부동산 투자 자문</li>
+                                    <li><strong>예술품 딜러</strong> - 예술 시장 중개</li>
+                                    <li><strong>럭셔리 브랜드 매니저</strong> - 고급 상품 마케팅</li>
+                                </ul>
+                                
+                                <p><strong>예상 수입:</strong> 성과급 포함 연 5,000만원~2억원</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>4순위: 예술 및 힐링 (적합도 85%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>12하우스 금성+토성: 숨겨진 예술적 재능</li>
+                                    <li>태양-해왕성 섹스타일: 영적 감수성</li>
+                                    <li>게자리 달: 치유적 에너지</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>뮤직 테라피스트</strong> - 음악을 통한 치유</li>
+                                    <li><strong>아트 디렉터</strong> - 시각 예술 총괄</li>
+                                    <li><strong>심리 상담가</strong> - 내담자 치유 지원</li>
+                                    <li><strong>요가/명상 강사</strong> - 심신 통합 교육</li>
+                                    <li><strong>영적 코치</strong> - 개인 성장 가이드</li>
+                                </ul>
+                                
+                                <p><strong>예상 수입:</strong> 개인 사업 기준 연 3,000만원~8,000만원</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>5순위: 조사 및 분석 (적합도 82%)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>핵심 근거:</strong></p>
+                                <ul>
+                                    <li>6하우스 전갈자리 화성(역행): 깊이 파고드는 능력</li>
+                                    <li>수성 역행: 재검토와 심층 분석</li>
+                                    <li>명왕성 영향: 숨겨진 진실 발견</li>
+                                </ul>
+                                
+                                <p><strong>구체적 직업:</strong></p>
+                                <ul>
+                                    <li><strong>리서치 디렉터</strong> - 시장 조사 및 분석 총괄</li>
+                                    <li><strong>탐사 저널리스트</strong> - 심층 취재 및 보도</li>
+                                    <li><strong>데이터 분석가</strong> - 빅데이터 분석 및 인사이트 도출</li>
+                                    <li><strong>사설 탐정</strong> - 조사 및 증거 수집</li>
+                                    <li><strong>심층 인터뷰어</strong> - 인물 심층 인터뷰</li>
+                                </ul>
+                                
+                                <p><strong>예상 수입:</strong> 경력에 따라 연 4,000만원~1억원</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="notice notice-warning">
+                        <div class="notice-title">부적합한 직업 환경</div>
+                        <div class="notice-content">
+                            <ul>
+                                <li>단순 반복 업무: 쌍둥이자리 상승은 다양성과 자극이 필요</li>
+                                <li>고도로 규제된 환경: 11하우스 양자리는 자유와 혁신 필요</li>
+                                <li>감정 억압 환경: 게자리 달은 감정 표현이 필수</li>
+                                <li>완전한 단독 작업: 11하우스 강조는 팀워크와 네트워킹 필요</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 연애 관계 -->
+                <div class="section">
+                    <div class="section-title">4. 연애 및 관계 패턴</div>
+                    
+                    <div class="card">
+                        <div class="card-title">12하우스 금성의 영향</div>
+                        <div class="card-content">
+                            <p><strong>핵심 특징: 사랑을 숨기는 경향</strong></p>
+                            <ul>
+                                <li><strong>표현의 어려움:</strong> 사랑은 깊지만 직접적 표현이 서툼. "사랑해"라는 말을 쉽게 하지 못함.</li>
+                                <li><strong>은밀한 애정:</strong> 행동으로 사랑을 보여주지만 말로 확인시키지 않음.</li>
+                                <li><strong>혼자만의 시간 필요:</strong> 관계 안에서도 개인 공간이 중요.</li>
+                                <li><strong>이상화 경향:</strong> 실제 관계보다 내면의 이상적 사랑을 중시.</li>
+                                <li><strong>비밀스러운 매력:</strong> 숨겨진 감정이 오히려 신비로움을 만듦.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">장점</div>
+                        <div class="card-content">
+                            <ul>
+                                <li>깊고 진실된 사랑: 표면적이지 않은 진정한 헌신</li>
+                                <li>영적 연결 추구: 단순한 육체적 관계를 넘어선 깊은 유대</li>
+                                <li>공감 능력: 게자리 달의 영향으로 파트너 감정 이해력 뛰어남</li>
+                                <li>장기적 비전: 11하우스 태양으로 관계의 미래 지향적</li>
+                                <li>성장 지향: 관계를 통한 서로의 성장 중시</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">도전 과제</div>
+                        <div class="card-content">
+                            <ul>
+                                <li><strong>소통 부족:</strong> 표현 부족으로 인한 오해 발생</li>
+                                <li><strong>태양-달 스퀘어:</strong> 개인 목표와 관계 사이 균형 어려움</li>
+                                <li><strong>11하우스 vs 관계:</strong> 친구/사회 활동과 연애 사이 시간 배분</li>
+                                <li><strong>감정적 거리:</strong> 12하우스 금성으로 감정적으로 거리를 둘 수 있음</li>
+                                <li><strong>이상과 현실:</strong> 이상적 관계를 추구하다 현실 관계에 불만</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="notice notice-danger">
+                        <div class="notice-title">관계에서 주의할 점</div>
+                        <div class="notice-content">
+                            12하우스 금성을 가진 사람은 사랑을 표현하는 것이 매우 어렵습니다. 파트너가 불안형 애착이거나 확인을 필요로 하는 경우, 의식적으로 사랑을 표현하는 연습이 필요합니다. "사랑해", "고마워", "당신이 중요해" 같은 직접적 표현을 일상화해야 합니다.
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 금전운 -->
+                <div class="section">
+                    <div class="section-title">5. 연도별 금전운 분석</div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>연도</th>
+                                <th>평가</th>
+                                <th>주요 특징</th>
+                                <th>전략</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2025</td>
+                                <td>★★★☆☆</td>
+                                <td>토성 12하우스 말미<br>숨겨진 수입원 발견</td>
+                                <td>저축 중심, 투자 보류</td>
+                            </tr>
+                            <tr>
+                                <td>2026</td>
+                                <td>★★★★☆</td>
+                                <td>토성 1하우스 진입 준비<br>새 수입 구조</td>
+                                <td>부업 시작, 하반기 활용</td>
+                            </tr>
+                            <tr>
+                                <td>2027</td>
+                                <td>★★★☆☆</td>
+                                <td>토성 리턴 준비<br>지출 증가</td>
+                                <td>자기계발 투자</td>
+                            </tr>
+                            <tr>
+                                <td>2028-2029</td>
+                                <td>★★☆☆☆</td>
+                                <td>토성 리턴 정점<br>재정 재구조화</td>
+                                <td>긴축, 빚 정리</td>
+                            </tr>
+                            <tr>
+                                <td>2030</td>
+                                <td>★★★☆☆</td>
+                                <td>토성 리턴 종료<br>새 시작</td>
+                                <td>수입원 안정화</td>
+                            </tr>
+                            <tr style="background: #e8f5e9;">
+                                <td>2031-2033</td>
+                                <td>★★★★★</td>
+                                <td>토성 2하우스<br><strong>금전운 최고조</strong></td>
+                                <td>자산 형성 골든타임</td>
+                            </tr>
+                            <tr>
+                                <td>2034-2035</td>
+                                <td>★★★★☆</td>
+                                <td>목성 2하우스<br>여유 자금</td>
+                                <td>부동산 투자 적기</td>
+                            </tr>
+                            <tr>
+                                <td>2036-2037</td>
+                                <td>★★★★★</td>
+                                <td>목성 리턴 3회<br>최고 수입</td>
+                                <td>사업 확장</td>
+                            </tr>
+                            <tr>
+                                <td>2038-2040</td>
+                                <td>★★★☆☆</td>
+                                <td>토성 5하우스<br>조정 기간</td>
+                                <td>유지 관리</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="notice notice-success">
+                        <div class="notice-title">금전운 극대화 전략</div>
+                        <div class="notice-content">
+                            <p><strong>2031-2037년이 평생 자산 형성의 핵심 기간입니다.</strong></p>
+                            <ul>
+                                <li>2하우스 게자리 달 활용: 감정적 가치가 있는 사업 (육아, 요리, 인테리어, 감성 마케팅)</li>
+                                <li>12하우스 금성 활용: 숨겨진 재능으로 수익화 (온라인, 예술, 영적 분야)</li>
+                                <li>11하우스 활용: 공동 투자, 크라우드펀딩, 조합 등</li>
+                                <li>정기 저축: 게자리 달은 안정성 중요, 자동 이체 필수</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 시기별 주의사항 -->
+                <div class="section">
+                    <div class="section-title">6. 시기별 주의사항 및 변곡점</div>
+                    
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-year">현재~2026</div>
+                            <div class="timeline-title">수성 역행 주기 주의</div>
+                            <div class="timeline-content">
+                                출생 차트에 수성 역행 보유. 계약서는 2번 이상 검토, 이메일은 재확인 후 발송, 전자기기 정기 백업 필수.
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2025-2027</div>
+                            <div class="timeline-title">토성 트랜짓 12하우스 후반</div>
+                            <div class="timeline-content">
+                                <p><strong>주의사항:</strong></p>
+                                <ul>
+                                    <li>고립감 증가 가능 - 의도적 사회활동 유지</li>
+                                    <li>숨겨진 적 주의 - 배후 방해 가능성</li>
+                                    <li>과거 청산 시기 - 오래된 문제 정리</li>
+                                    <li>수면 관리 필수</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item" style="background: #ffebee;">
+                            <div class="timeline-year">2027-2030</div>
+                            <div class="timeline-title">토성 리턴 - 인생 최대 고비</div>
+                            <div class="timeline-content">
+                                <p><strong>극도로 주의: 인생 재설정 기간</strong></p>
+                                <ul>
+                                    <li><strong>관계 위기:</strong> 진짜가 아닌 관계는 자연스럽게 종료</li>
+                                    <li><strong>커리어 전환:</strong> 방향이 맞지 않으면 완전히 변경 가능</li>
+                                    <li><strong>정체성 혼란:</strong> "나는 누구인가?" 질문 직면</li>
+                                    <li><strong>명왕성 스퀘어 동반:</strong> 28-29세 특히 강력한 변화</li>
+                                    <li><strong>건강 관리:</strong> 스트레스로 면역력 저하, 정기검진 필수</li>
+                                </ul>
+                                <p><strong>대처 방법:</strong></p>
+                                <ul>
+                                    <li>과거를 놓아주고 새로운 자신 수용</li>
+                                    <li>멘토나 상담사 찾기</li>
+                                    <li>장기적 관점 유지 - 30대에 완전히 새로운 삶</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2033-2035</div>
+                            <div class="timeline-title">건강 주의 시기</div>
+                            <div class="timeline-content">
+                                <p><strong>6하우스 화성 역행 활성화</strong></p>
+                                <ul>
+                                    <li>과로 금지, 일중독 경향 주의</li>
+                                    <li>소화기 계통: 게자리 달로 위장 민감</li>
+                                    <li>염증성 질환: 화성 전갈자리 영향</li>
+                                    <li>정기 검진, 특히 여성 건강</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2042-2044</div>
+                            <div class="timeline-title">중년의 위기 - 천왕성 오포지션</div>
+                            <div class="timeline-content">
+                                <p><strong>급격한 변화 가능</strong></p>
+                                <ul>
+                                    <li>충동적 결정 주의 - 6개월 후 재검토</li>
+                                    <li>이혼/이직 고려 가능 - 충분한 고민 필요</li>
+                                    <li>새로운 철학 형성 - 열린 마음 필요</li>
+                                    <li>재정 관리 - 큰 투자 신중하게</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 2026년 월별 -->
+                <div class="section">
+                    <div class="section-title">7. 2026년 월별 상세 예측</div>
+                    
+                    <div class="notice notice-info">
+                        <div class="notice-title">2026년 전체 개요</div>
+                        <div class="notice-content">
+                            <p><strong>핵심 주제:</strong> 새로운 시작, 자기 정체성 확립, 수입 구조 개선</p>
+                            <p><strong>전체 평가:</strong> 4/5점 - 전반적으로 긍정적</p>
+                            <p><strong>주의 시기:</strong> 4-5월(수성 역행), 9월(에너지 저하)</p>
+                            <p><strong>최고 시기:</strong> 7-8월, 11월</p>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>1-3월: 상반기 시작</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>1월:</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 70%"></div></div>
+                                <ul>
+                                    <li>에너지: 70% - 계획 수립기</li>
+                                    <li>재정: 보통, 지출 계획 세우기</li>
+                                    <li>업무: 새 프로젝트 준비</li>
+                                    <li>건강: 추운 날씨 관리</li>
+                                    <li>행운일: 1/7, 1/15, 1/23</li>
+                                </ul>
+                                
+                                <p><strong>2월:</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 65%"></div></div>
+                                <ul>
+                                    <li>에너지: 65% - 내면 정돈</li>
+                                    <li>재정: 저축 시작 적기</li>
+                                    <li>업무: 학습과 준비</li>
+                                    <li>관계: 깊은 대화</li>
+                                    <li>행운일: 2/4, 2/14, 2/22</li>
+                                </ul>
+                                
+                                <p><strong>3월:</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 85%"></div></div>
+                                <ul>
+                                    <li>에너지: 85% - 본격 시작</li>
+                                    <li>재정: 수입 증가 시작</li>
+                                    <li>업무: 중요 기회 도래</li>
+                                    <li>관계: 새로운 인연</li>
+                                    <li>행운일: 3/9, 3/17, 3/28</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>4-6월: 변동기</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>4월: (주의 필요)</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 55%"></div></div>
+                                <ul>
+                                    <li>에너지: 55% - 오해와 지연</li>
+                                    <li>재정: 계약 신중히</li>
+                                    <li>업무: 재검토와 수정</li>
+                                    <li>주의: 수성 역행 가능</li>
+                                    <li>행운일: 4/6, 4/20</li>
+                                </ul>
+                                
+                                <p><strong>5월:</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 70%"></div></div>
+                                <ul>
+                                    <li>에너지: 70% - 점진적 회복</li>
+                                    <li>재정: 부업 기회</li>
+                                    <li>업무: 4월 문제 해결</li>
+                                    <li>관계: 오해 풀림</li>
+                                    <li>행운일: 5/3, 5/12, 5/27</li>
+                                </ul>
+                                
+                                <p><strong>6월:</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 75%"></div></div>
+                                <ul>
+                                    <li>에너지: 75% - 안정기</li>
+                                    <li>재정: 저축 증가</li>
+                                    <li>업무: 루틴 확립</li>
+                                    <li>건강: 컨디션 양호</li>
+                                    <li>행운일: 6/8, 6/16, 6/25</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>7-9월: 성수기 (최고점)</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>7월: (매우 좋음)</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 90%"></div></div>
+                                <ul>
+                                    <li>에너지: 90% - 열정 폭발</li>
+                                    <li>재정: 보너스/추가 수입</li>
+                                    <li>업무: 성과 인정</li>
+                                    <li>관계: 사회활동 활발</li>
+                                    <li>행운일: 7/5, 7/14, 7/23</li>
+                                </ul>
+                                
+                                <p><strong>8월: (최고조)</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 88%"></div></div>
+                                <ul>
+                                    <li>에너지: 88% - 정점 유지</li>
+                                    <li>재정: 투자 수익</li>
+                                    <li>업무: 승진/새 기회</li>
+                                    <li>여행: 해외 기회</li>
+                                    <li>행운일: 8/2, 8/11, 8/29</li>
+                                </ul>
+                                
+                                <p><strong>9월: (재정비)</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 60%"></div></div>
+                                <ul>
+                                    <li>에너지: 60% - 점검 시기</li>
+                                    <li>재정: 지출 줄이기</li>
+                                    <li>업무: 과거 재검토</li>
+                                    <li>건강: 체크 필요</li>
+                                    <li>행운일: 9/7, 9/18</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <div class="accordion-header" onclick="toggleAccordion(this)">
+                            <span>10-12월: 하반기 마무리</span>
+                            <span class="accordion-icon">▼</span>
+                        </div>
+                        <div class="accordion-body">
+                            <div class="accordion-content">
+                                <p><strong>10월:</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 78%"></div></div>
+                                <ul>
+                                    <li>에너지: 78% - 재도약</li>
+                                    <li>재정: 새 수입원</li>
+                                    <li>업무: 중요 결정</li>
+                                    <li>관계: 깊은 대화</li>
+                                    <li>행운일: 10/4, 10/15, 10/26</li>
+                                </ul>
+                                
+                                <p><strong>11월: (수확기)</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 82%"></div></div>
+                                <ul>
+                                    <li>에너지: 82% - 성과 확인</li>
+                                    <li>재정: 목표 달성</li>
+                                    <li>업무: 프로젝트 완료</li>
+                                    <li>감사: 돌아보기</li>
+                                    <li>행운일: 11/6, 11/17, 11/28</li>
+                                </ul>
+                                
+                                <p><strong>12월:</strong></p>
+                                <div class="progress-bar"><div class="progress-fill" style="width: 72%"></div></div>
+                                <ul>
+                                    <li>에너지: 72% - 정리와 휴식</li>
+                                    <li>재정: 연말 보너스</li>
+                                    <li>업무: 내년 계획</li>
+                                    <li>관계: 가족 시간</li>
+                                    <li>행운일: 12/5, 12/14, 12/25</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+        <!-- 관계 분석 탭 -->
+        <div class="tab-panel">
+            <div class="content">
+                
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">75%</div>
+                        <div class="stat-label">종합 궁합</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">60%</div>
+                        <div class="stat-label">성공 확률</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">11년</div>
+                        <div class="stat-label">연애 기간</div>
+                    </div>
+                </div>
+                
+                <!-- 11년 이유 -->
+                <div class="section">
+                    <div class="section-title">1. 11년 함께한 근본 이유</div>
+                    
+                    <div class="card">
+                        <div class="card-title">태양 트라인 - 완벽한 조화</div>
+                        <div class="card-content">
+                            <div class="comparison-grid">
+                                <div class="comparison-item">
+                                    <div class="comparison-label">박성주</div>
+                                    <div class="comparison-value">양자리 태양 3°56'</div>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-label">이은비</div>
+                                    <div class="comparison-value">사자자리 태양 25°09'</div>
+                                </div>
+                            </div>
+                            <p><strong>화(火) 사인 트라인 = 서로 이해가 쉬움</strong></p>
+                            <ul>
+                                <li>둘 다 불 같은 성격으로 에너지가 같은 방향</li>
+                                <li>성주가 시작하면 은비가 빛내줌</li>
+                                <li>양자리의 개척 + 사자자리의 표현 = 완벽한 팀</li>
+                                <li>서로의 야망과 열정을 이해하고 지지</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">달 트라인 - 깊은 감정 교감</div>
+                        <div class="card-content">
+                            <div class="comparison-grid">
+                                <div class="comparison-item">
+                                    <div class="comparison-label">박성주</div>
+                                    <div class="comparison-value">게자리 달 11°46'</div>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-label">이은비</div>
+                                    <div class="comparison-value">전갈자리 달 19°18'</div>
+                                </div>
+                            </div>
+                            <p><strong>물(水) 사인 트라인 = 말 안 해도 통함</strong></p>
+                            <ul>
+                                <li><strong>이것이 11년 버틴 핵심 이유</strong></li>
+                                <li>성주는 은비의 어두운 감정도 이해</li>
+                                <li>은비는 성주의 불안함을 받아줌</li>
+                                <li>둘 다 깊은 감정형으로 표면적 관계 아님</li>
+                                <li>감정적으로 완전히 연결됨</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">화성 컨정션 - 폭발적 끌림</div>
+                        <div class="card-content">
+                            <div class="comparison-grid">
+                                <div class="comparison-item">
+                                    <div class="comparison-label">박성주</div>
+                                    <div class="comparison-value">전갈자리 11°56' (역행)</div>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-label">이은비</div>
+                                    <div class="comparison-value">전갈자리 20°49'</div>
+                                </div>
+                            </div>
+                            <p><strong>8도 차이지만 같은 사인 = 엄청 강렬함</strong></p>
+                            <ul>
+                                <li>성적 끌림이 미침</li>
+                                <li>싸울 때도 격렬함</li>
+                                <li>둘 다 전갈자리 화성 = 집착, 질투, 소유욕</li>
+                                <li>근데 서로 이해함</li>
+                                <li><strong>헤어지고 싶어도 못 헤어짐</strong></li>
+                                <li>이 배치가 11년 붙잡은 또 다른 이유</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">상승궁 조화</div>
+                        <div class="card-content">
+                            <div class="comparison-grid">
+                                <div class="comparison-item">
+                                    <div class="comparison-label">박성주</div>
+                                    <div class="comparison-value">쌍둥이자리 12°12'</div>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-label">이은비</div>
+                                    <div class="comparison-value">양자리 28°46'</div>
+                                </div>
+                            </div>
+                            <p><strong>섹스타일 = 자연스럽게 잘 맞음</strong></p>
+                            <ul>
+                                <li>첫인상부터 좋았을 것</li>
+                                <li>성주는 은비를 재미있어 함</li>
+                                <li>은비는 성주를 똑똑하다고 느낌</li>
+                                <li>같이 있으면 편함</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 갈등 원인 -->
+                <div class="section">
+                    <div class="section-title">2. 갈등의 핵심 원인</div>
+                    
+                    <div class="notice notice-danger">
+                        <div class="notice-title">가장 큰 문제: 표현 vs 불안</div>
+                        <div class="notice-content">
+                            <p><strong>성주의 12하우스 금성 vs 은비의 금성 역행</strong></p>
+                            <p>이 조합은 완벽한 불일치를 만듭니다.</p>
+                        </div>
+                    </div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>박성주</th>
+                                <th>이은비</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>사랑을 숨김</td>
+                                <td>사랑을 못 믿음</td>
+                            </tr>
+                            <tr>
+                                <td>"사랑해" 말 안 함</td>
+                                <td>"진짜 사랑해?"</td>
+                            </tr>
+                            <tr>
+                                <td>표현이 서툼</td>
+                                <td>확인하고 싶음</td>
+                            </tr>
+                            <tr>
+                                <td>압박받으면 더 닫힘</td>
+                                <td>불안하면 더 테스트함</td>
+                            </tr>
+                            <tr>
+                                <td>혼자 시간 필요</td>
+                                <td>항상 같이 있고 싶음</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="card">
+                        <div class="card-title">악순환 패턴</div>
+                        <div class="card-content">
+                            <ol>
+                                <li>성주가 사랑을 표현하지 않음 (12하우스 금성)</li>
+                                <li>은비가 불안해짐 (금성 역행)</li>
+                                <li>은비가 테스트하고 확인하려 함</li>
+                                <li>성주는 압박감을 느껴 더 닫힘</li>
+                                <li>은비는 더 불안해짐</li>
+                                <li>1번으로 돌아가서 반복</li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">가치관 차이</div>
+                        <div class="card-content">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>영역</th>
+                                        <th>박성주</th>
+                                        <th>이은비</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>인생 우선순위</td>
+                                        <td>친구, 사회, 미래<br>(11하우스)</td>
+                                        <td>사랑, 연애, 나<br>(5하우스)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>시간 사용</td>
+                                        <td>친구도 만나고 싶음</td>
+                                        <td>나만 봐줘</td>
+                                    </tr>
+                                    <tr>
+                                        <td>관계 스타일</td>
+                                        <td>거리 필요</td>
+                                        <td>밀착 원함</td>
+                                    </tr>
+                                    <tr>
+                                        <td>갈등 대응</td>
+                                        <td>혼자 생각함</td>
+                                        <td>즉시 해결 원함</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">전갈자리 화성의 양면</div>
+                        <div class="card-content">
+                            <p><strong>장점:</strong></p>
+                            <ul>
+                                <li>강한 끌림과 유대</li>
+                                <li>깊은 정서적 연결</li>
+                                <li>헤어질 수 없는 이유</li>
+                            </ul>
+                            
+                            <p><strong>단점:</strong></p>
+                            <ul>
+                                <li>싸우면 진짜 무섭게 싸움</li>
+                                <li>상처 주는 말 많이 함</li>
+                                <li>"헤어지자" 후 후회</li>
+                                <li>온앤오프 반복 가능</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 11년 타임라인 -->
+                <div class="section">
+                    <div class="section-title">3. 관계 11년 타임라인</div>
+                    
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-year">2013-2014 (14-15세)</div>
+                            <div class="timeline-title">만남 - 중학교 시절</div>
+                            <div class="timeline-content">
+                                <ul>
+                                    <li>태양 트라인으로 즉시 통함</li>
+                                    <li>화성 컨정션으로 강렬한 끌림</li>
+                                    <li>첫사랑의 달콤함</li>
+                                    <li>서로에게 특별한 존재</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2015-2017 (16-18세)</div>
+                            <div class="timeline-title">고등학교 - 관계 심화</div>
+                            <div class="timeline-content">
+                                <ul>
+                                    <li>달 트라인으로 감정적으로 깊어짐</li>
+                                    <li>성주: 친구들이랑도 놀고 싶음</li>
+                                    <li>은비: 성주만 보고 싶음</li>
+                                    <li>첫 번째 갈등 패턴 시작</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2018-2020 (19-21세)</div>
+                            <div class="timeline-title">대학 시절 - 첫 위기</div>
+                            <div class="timeline-content">
+                                <ul>
+                                    <li>2018년 성인이 되며 관계 재정의</li>
+                                    <li>은비: 2020-2021년 토성 5하우스 시작</li>
+                                    <li>연애에 대한 회의감 시작</li>
+                                    <li>큰 싸움 있었을 가능성</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2021-2023 (22-24세)</div>
+                            <div class="timeline-title">20대 중반 - 가치관 충돌</div>
+                            <div class="timeline-content">
+                                <ul>
+                                    <li>성주: 커리어와 미래 고민</li>
+                                    <li>은비: 연애에 집중</li>
+                                    <li>결혼 압박 시작</li>
+                                    <li>갈등 빈도 증가</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item">
+                            <div class="timeline-year">2023년 11월</div>
+                            <div class="timeline-title">큰 전환점</div>
+                            <div class="timeline-content">
+                                <ul>
+                                    <li>성주: 화성 리턴으로 일 관련 큰 변화</li>
+                                    <li>은비: 연애 불안 최고조</li>
+                                    <li>큰 싸움 있었을 가능성 높음</li>
+                                    <li>"이대로 괜찮은가?" 질문</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item" style="background: #fff9e6;">
+                            <div class="timeline-year">2024-2025 (현재)</div>
+                            <div class="timeline-title">결정의 시기</div>
+                            <div class="timeline-content">
+                                <ul>
+                                    <li>11년차에 접어듦</li>
+                                    <li>성주: 커리어 집중하고 싶음, 결혼 압박 부담</li>
+                                    <li>은비: "11년인데 언제까지?"</li>
+                                    <li>결혼 vs 이별의 분기점</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 미래 예측 -->
+                <div class="section">
+                    <div class="section-title">4. 2026-2030 관계 전망</div>
+                    
+                    <div class="notice notice-danger">
+                        <div class="notice-title">2027-2028년: 최대 위기</div>
+                        <div class="notice-content">
+                            <p><strong>이별 확률: 50%</strong></p>
+                            <p>이 시기가 두 사람 관계의 분수령입니다.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="comparison-grid">
+                        <div class="comparison-item">
+                            <div class="comparison-label">박성주 (28-29세)</div>
+                            <div class="comparison-value">
+                                <strong>토성 리턴 준비</strong><br>
+                                - 커리어에 집중하고 싶음<br>
+                                - 결혼 압박이 부담<br>
+                                - "아직 하고 싶은 게 많아"<br>
+                                - 은비의 결정에 놀랄 수 있음
+                            </div>
+                        </div>
+                        <div class="comparison-item">
+                            <div class="comparison-label">이은비 (28-29세)</div>
+                            <div class="comparison-value">
+                                <strong>토성 5하우스 진입</strong><br>
+                                - "이 사람과 결혼 맞나?"<br>
+                                - 11년인데 결혼 없으면 이별<br>
+                                - 은비가 먼저 끝낼 가능성<br>
+                                - 연애 최대 위기 시기
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">두 가지 시나리오</div>
+                        <div class="card-content">
+                            <p><strong>시나리오 1: 버티는 경우 (확률 60%)</strong></p>
+                            <ul>
+                                <li>2028년의 위기를 함께 극복</li>
+                                <li>2030년 이후 결혼 가능</li>
+                                <li>2032-2033년 둘 다 재정 최고점 - 안정적 가정</li>
+                                <li>관계가 더 성숙해짐</li>
+                            </ul>
+                            
+                            <p><strong>시나리오 2: 헤어지는 경우 (확률 40%)</strong></p>
+                            <ul>
+                                <li>2028년에 은비가 먼저 이별 통보</li>
+                                <li>성주는 놀라고 후회</li>
+                                <li>화성 컨정션 때문에 미련 남음</li>
+                                <li>온앤오프 반복 가능성</li>
+                                <li>완전히 헤어지기 어려움</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 해결책 -->
+                <div class="section">
+                    <div class="section-title">5. 관계 개선 구체적 방법</div>
+                    
+                    <div class="card">
+                        <div class="card-title">박성주가 해야 할 것</div>
+                        <div class="card-content">
+                            <ol>
+                                <li><strong>사랑 표현 연습 (필수)</strong>
+                                    <ul>
+                                        <li>매일 "사랑해" 한 번씩 말하기</li>
+                                        <li>감정을 숨기지 말고 표현하기</li>
+                                        <li>은비를 불안하게 하지 않기</li>
+                                        <li>행동뿐 아니라 말로도 확인시키기</li>
+                                    </ul>
+                                </li>
+                                
+                                <li><strong>결혼에 대한 입장 명확히 하기</strong>
+                                    <ul>
+                                        <li>할 거면 언제까지</li>
+                                        <li>안 할 거면 솔직하게</li>
+                                        <li>모호하게 두지 말 것</li>
+                                        <li>은비의 시간을 낭비하게 하지 말 것</li>
+                                    </ul>
+                                </li>
+                                
+                                <li><strong>11하우스와 5하우스 균형</strong>
+                                    <ul>
+                                        <li>친구도 만나되 은비 시간도 충분히</li>
+                                        <li>주 2-3회는 은비만의 시간</li>
+                                        <li>둘 다 중요함을 인정</li>
+                                    </ul>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">이은비가 해야 할 것</div>
+                        <div class="card-content">
+                            <ol>
+                                <li><strong>자존감 작업 (최우선)</strong>
+                                    <ul>
+                                        <li>심리 상담 필수</li>
+                                        <li>"나는 사랑받을 자격이 있다" 믿기</li>
+                                        <li>테스트 행동 그만하기</li>
+                                        <li>좋은 대우를 당연하게 받아들이기</li>
+                                    </ul>
+                                </li>
+                                
+                                <li><strong>독립성 기르기</strong>
+                                    <ul>
+                                        <li>5하우스 = 자기 표현이 핵심</li>
+                                        <li>성주 없이도 빛나는 자신 만들기</li>
+                                        <li>본인만의 꿈과 목표 찾기</li>
+                                        <li>연애가 인생의 전부가 아님을 받아들이기</li>
+                                    </ul>
+                                </li>
+                                
+                                <li><strong>압박 줄이기</strong>
+                                    <ul>
+                                        <li>"결혼 언제?" 매일 묻지 말기</li>
+                                        <li>성주에게 숨 쉴 공간 주기</li>
+                                        <li>기다림도 사랑임을 이해하기</li>
+                                        <li>신뢰 연습하기</li>
+                                    </ul>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">둘이 함께 해야 할 것</div>
+                        <div class="card-content">
+                            <ol>
+                                <li><strong>커플 상담 받기</strong>
+                                    <ul>
+                                        <li>11년의 패턴 깨기</li>
+                                        <li>건강한 소통법 배우기</li>
+                                        <li>갈등 해결 방법 훈련</li>
+                                    </ul>
+                                </li>
+                                
+                                <li><strong>5년 계획 구체적으로 세우기</strong>
+                                    <ul>
+                                        <li>결혼: 언제? (2027? 2030?)</li>
+                                        <li>아이: 원해? 언제?</li>
+                                        <li>커리어: 각자 어떻게?</li>
+                                        <li>거주지: 어디?</li>
+                                        <li>모호함을 없애기</li>
+                                    </ul>
+                                </li>
+                                
+                                <li><strong>싸움 룰 정하기</strong>
+                                    <ul>
+                                        <li>상처 주는 말 금지 리스트 작성</li>
+                                        <li>화났을 때 30분 쿨다운 타임</li>
+                                        <li>"헤어지자" 금지어로 설정</li>
+                                        <li>SNS에 싸운 내용 올리지 않기</li>
+                                    </ul>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 재정 비교 -->
+                <div class="section">
+                    <div class="section-title">6. 재정 흐름 비교</div>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>시기</th>
+                                <th>박성주</th>
+                                <th>이은비</th>
+                                <th>결론</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>2025-2027</td>
+                                <td>중간</td>
+                                <td>중간</td>
+                                <td>둘 다 보통</td>
+                            </tr>
+                            <tr>
+                                <td>2028-2029</td>
+                                <td>주의</td>
+                                <td>최저점</td>
+                                <td>긴축 필요</td>
+                            </tr>
+                            <tr>
+                                <td>2030-2031</td>
+                                <td>회복</td>
+                                <td>회복</td>
+                                <td>안정화</td>
+                            </tr>
+                            <tr style="background: #e8f5e9;">
+                                <td>2032-2033</td>
+                                <td><strong>최고점</strong></td>
+                                <td><strong>최고점</strong></td>
+                                <td><strong>골든타임</strong></td>
+                            </tr>
+                            <tr>
+                                <td>2034-2037</td>
+                                <td>안정</td>
+                                <td>안정</td>
+                                <td>고소득 유지</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="notice notice-success">
+                        <div class="notice-title">재정적 궁합</div>
+                        <div class="notice-content">
+                            <p>둘 다 2032-2033년에 재정 최고점을 맞습니다. 이 시기를 함께 맞이한다면 경제적으로 매우 안정적인 가정을 꾸릴 수 있습니다. 둘 다 돈 버는 재능이 있어 맞벌이 시 시너지가 큽니다.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 최종 판단 -->
+                <div class="section">
+                    <div class="section-title">7. 최종 판단 및 조언</div>
+                    
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">75%</div>
+                            <div class="stat-label">천문학적 궁합</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">60%</div>
+                            <div class="stat-label">실제 성공 확률</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">40%</div>
+                            <div class="stat-label">현재 유지 시 실패율</div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">성공 조건</div>
+                        <div class="card-content">
+                            <ul>
+                                <li>성주가 사랑 표현을 의식적으로 잘하기</li>
+                                <li>은비가 심리 상담으로 자존감 작업하기</li>
+                                <li>2028년 위기를 함께 극복하기</li>
+                                <li>2030년까지 버티면 결혼 가능</li>
+                                <li>둘 다 근본적으로 변화하기</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-title">실패 조건</div>
+                        <div class="card-content">
+                            <ul>
+                                <li>성주가 계속 모호하게 끌기</li>
+                                <li>은비가 계속 불안해하며 압박하기</li>
+                                <li>2027-2028년을 버티지 못함</li>
+                                <li>이별 후 미련으로 온앤오프 반복</li>
+                                <li>근본적 변화 없이 시간만 보내기</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="notice notice-warning">
+                        <div class="notice-title">핵심 메시지</div>
+                        <div class="notice-content">
+                            <p><strong>11년이면 충분히 긴 시간입니다.</strong></p>
+                            
+                            <p>결혼할 거라면 2-3년 내에 결정해야 합니다.</p>
+                            <p>안 할 거라면 서로를 놓아주어야 합니다.</p>
+                            <p>모호하게 끄는 것은 둘 다에게 시간 낭비입니다.</p>
+                            
+                            <p><strong>화성 컨정션이 문제입니다:</strong></p>
+                            <p>헤어져도 그리울 것이고, 다시 만나도 똑같은 문제가 반복됩니다.</p>
+                            <p>근본적인 변화 없이는 관계가 나아지지 않습니다.</p>
+                            
+                            <p><strong>둘 다 변해야 합니다:</strong></p>
+                            <ul>
+                                <li>성주: 12하우스 금성을 극복하고 더 따뜻하게 표현하기</li>
+                                <li>은비: 금성 역행을 치유하고 더 독립적이 되기</li>
+                            </ul>
+                            
+                            <p>그렇지 않으면 11년이 무의미해집니다.</p>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- 스크롤 탑 버튼 -->
+    <button class="scroll-top" onclick="scrollToTop()">↑</button>
+    
+    <script>
+        // 탭 전환
+        const tabs = document.querySelectorAll('.nav-tab');
+        const panels = document.querySelectorAll('.tab-panel');
+        
+        function switchTab(index) {
+            tabs.forEach(tab => tab.classList.remove('active'));
+            panels.forEach(panel => panel.classList.remove('active'));
+            
+            tabs[index].classList.add('active');
+            panels[index].classList.add('active');
+            
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+        
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => switchTab(index));
+        });
+        
+        // 아코디언
+        function toggleAccordion(header) {
+            const body = header.nextElementSibling;
+            const icon = header.querySelector('.accordion-icon');
+            const isActive = body.classList.contains('active');
+            
+            // 모든 아코디언 닫기
+            document.querySelectorAll('.accordion-body').forEach(b => {
+                b.classList.remove('active');
+            });
+            document.querySelectorAll('.accordion-icon').forEach(i => {
+                i.classList.remove('active');
+            });
+            
+            // 클릭한 것만 열기/닫기
+            if (!isActive) {
+                body.classList.add('active');
+                icon.classList.add('active');
+            }
+        }
+        
+        // 스크롤 탑
+        window.addEventListener('scroll', function() {
+            const btn = document.querySelector('.scroll-top');
+            if (window.pageYOffset > 300) {
+                btn.classList.add('show');
+            } else {
+                btn.classList.remove('show');
+            }
+        });
+        
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+</body>
+</html>
